@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>جامع الفقه الإسلامي — نسخة ثابتة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  @font-face{font-family:"KIJGRAPHICS";src:url(fonts/KIJGRAPHICS.ttf) format("truetype");font-display:swap}
+  :root{--desk:#17140f;--leather:#2b1a10;--rule:#d9cbb2;--rule2:#c3b191;--paper:#f7f1e4;--paper2:#f1e8d6;--ink:#221a12;--muted:#6f5f4a;--accent:#7a2e1e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--desk);color:var(--ink);font-family:"Amiri","KIJGRAPHICS",serif}
+  header{background:var(--leather);color:#e8d9bd;padding:14px 22px;display:flex;gap:18px;align-items:baseline}
+  header h1{font-size:18px;margin:0;font-weight:400}
+  header .meta{color:#b7a488;font-size:12px}
+  main{display:grid;grid-template-columns:280px 1fr;gap:14px;padding:14px}
+  aside{background:var(--paper2);border:1px solid var(--rule);padding:10px;max-height:calc(100vh - 90px);overflow:auto}
+  aside h2{font-size:13px;color:var(--muted);margin:4px 0 8px;font-weight:400;letter-spacing:.06em}
+  aside a{display:block;padding:7px 6px;border-top:1px solid var(--rule);color:var(--ink);text-decoration:none;font-size:14px}
+  aside a:hover{color:var(--accent)}
+  aside small{display:block;color:var(--muted);font-size:11px}
+  #reader{background:var(--paper);border:1px solid var(--rule);padding:26px 40px 40px;min-height:78vh;max-height:calc(100vh - 90px);overflow:auto}
+  .bookhead{text-align:center;border-top:3px double var(--rule2);border-bottom:1px solid var(--rule);padding:12px 6px;margin-bottom:18px}
+  .bookhead .t{font-size:26px;color:var(--accent)}
+  .bookhead .s{color:var(--muted);font-size:12px;letter-spacing:.05em;margin-top:6px}
+  .parthead{margin:22px 0 8px;border-bottom:1px solid var(--rule);padding-bottom:6px;color:var(--accent);font-size:15px}
+  .page{max-width:80ch;margin:0 auto 26px}
+  .pageno{color:var(--muted);font-size:11px;margin:6px 0;text-align:left}
+  .para{font-size:19px;line-height:2.02;text-align:justify;margin:0 0 10px;font-family:"Amiri","KIJGRAPHICS",serif}
+  .para.k1{background:rgba(233,221,198,.5);border-inline-start:2px solid var(--rule2);padding:8px 14px}
+  .margins{margin:10px 0 0;border-top:1px solid var(--rule);padding-top:8px}
+  .margin{font-size:13px;color:var(--muted);line-height:1.8}
+  .nav{display:flex;gap:8px;margin-top:14px}
+  .nav button{font-family:inherit;font-size:14px;padding:5px 14px;border:1px solid var(--rule2);background:transparent;color:var(--ink);cursor:pointer}
+  .nav button:hover{color:var(--accent);border-color:var(--accent)}
+  #status{color:var(--muted);font-size:12px;padding:8px 2px}
+  .searchhead{color:var(--muted);font-size:13px;border-bottom:1px solid var(--rule);padding:6px 2px 10px;margin-bottom:8px}
+  .result{border-top:1px solid var(--rule);padding:10px 4px;cursor:pointer}
+  .result:hover{background:rgba(122,46,30,.05)}
+  .result .rt{color:var(--accent);font-size:15px}
+  .result .rp{color:var(--muted);font-size:11px}
+  .result .rs{color:var(--ink);font-size:15px;line-height:1.9;margin-top:4px}
+  .result mark{background:#e8d9bd;color:#5c2013;padding:0 1px}
+  .para.hit{background:#f0e2c2;box-shadow:inset 3px 0 0 var(--accent)}
+  .chips{display:flex;flex-wrap:wrap;gap:4px;margin:-2px 0 10px}
+  .chip{font-size:11px;color:#5c2013;background:#efe4cd;border:1px solid #d9cbb2;padding:1px 7px;border-radius:2px}
+  .chip.sa{background:transparent;color:#6f5f4a;border-style:dashed}
+</style>
+</head>
+<body>
+<header>
+  <h1>جامع الفقه الإسلامي</h1>
+  <span class="meta">نسخة ثابتة — بلا خادم ولا قاعدة بيانات</span>
+  <span class="meta" id="bust"></span>
+  <form id="searchForm" style="margin-inline-start:auto;display:flex;gap:6px;align-items:center">
+    <input id="q" placeholder="ابحث في الجامع…" style="font-family:inherit;font-size:14px;padding:5px 10px;border:1px solid #6f5f4a;background:#f7f1e4;color:#221a12;min-width:260px" />
+    <select id="mode" style="font-family:inherit;font-size:13px;padding:5px;border:1px solid #6f5f4a;background:#f7f1e4;color:#221a12">
+      <option value="exact">كل الكلمات</option>
+      <option value="any">أي كلمة</option>
+      <option value="root">الجذر</option>
+    </select>
+    <button type="submit" style="font-family:inherit;font-size:13px;padding:5px 14px;border:1px solid #c3b191;background:transparent;color:#f7f1e4;cursor:pointer">بحث</button>
+  </form>
+</header>
+<main>
+  <aside><h2>الكتب</h2><div id="books"></div></aside>
+  <section id="reader"><div id="status">اختر كتابًا…</div></section>
+</main>
+<script src="search.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
