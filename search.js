@@ -52,6 +52,27 @@ async function loadPostings(prefixName) {
   postingsCache.set(prefixName, map);
   return map;
 }
+const rootPostingsCache = new Map();
+async function loadRootPostings(prefixName) {
+  if (rootPostingsCache.has(prefixName)) return rootPostingsCache.get(prefixName);
+  const buf = await fetchBuffer(`index/rootpostings/${prefixName}.bin`);
+  const map = new Map();
+  if (buf) {
+    const state = { i: 0 };
+    while (state.i < buf.length) {
+      const rl = readVarint(buf, state);
+      const root = new TextDecoder().decode(buf.subarray(state.i, state.i + rl));
+      state.i += rl;
+      const n = readVarint(buf, state);
+      const ids = new Int32Array(n);
+      let prev = 0;
+      for (let k = 0; k < n; k++) { prev += readVarint(buf, state); ids[k] = prev; }
+      map.set(root, ids);
+    }
+  }
+  rootPostingsCache.set(prefixName, map);
+  return map;
+}
 function unionInto(acc, ids) { for (const id of ids) acc.add(id); }
 async function postingsForToken(token) {
   const shard = await loadPostings(hexPrefix(token));
@@ -84,10 +105,9 @@ async function expandTerm(term, mode) {
   if (mode === "root") {
     const roots = await rootsForToken(term);
     for (const r of roots) {
-      for (const t of await tokensForRoot(r)) {
-        const p = await postingsForToken(t);
-        unionInto(ids, p.ids);
-      }
+      const map = await loadRootPostings(hexPrefix(r));
+      const ids2 = map.get(r);
+      if (ids2) unionInto(ids, ids2);
     }
     return { ids: [...ids].sort((a, b) => a - b), via: "root" };
   }
@@ -128,4 +148,4 @@ async function hydrate(ids, limit) {
   return out;
 }
 async function metaFor(pid) { const block = Math.floor(pid / 8192); const map = await loadMetaBlock(block); return map.get(pid) || null; }
-window.staticSearch = { normalizeArabic, loadPostings, postingsForToken, expandTerm, intersect, hydrate, hexPrefix, metaFor };
+window.staticSearch = { normalizeArabic, loadPostings, loadRootPostings, postingsForToken, expandTerm, intersect, hydrate, hexPrefix, metaFor };
