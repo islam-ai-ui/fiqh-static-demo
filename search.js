@@ -127,4 +127,5 @@ async function hydrate(ids, limit) {
   }
   return out;
 }
-window.staticSearch = { normalizeArabic, loadPostings, postingsForToken, expandTerm, intersect, hydrate, hexPrefix };
+async function metaFor(pid) { const block = Math.floor(pid / 8192); const map = await loadMetaBlock(block); return map.get(pid) || null; }
+window.staticSearch = { normalizeArabic, loadPostings, postingsForToken, expandTerm, intersect, hydrate, hexPrefix, metaFor };

@@ -32,6 +32,7 @@ async function boot() {
     openBook(+a.dataset.book, 1);
   });
   $("#searchForm").addEventListener("submit", (e) => { e.preventDefault(); runSearch($("#q").value.trim(), $("#mode").value); });
+  wireTabs();
   const hash = location.hash;
   const m = /#b=(\d+)&part=(\d+)(?:&pid=(\d+))?/.exec(hash);
   if (m) openBook(+m[1], +m[2], m[3] ? +m[3] : null);
@@ -127,3 +128,88 @@ function highlight(html, terms) {
 }
 
 boot().catch((e) => { $("#status").textContent = "خطأ في التحميل: " + e.message; console.error(e); });
+
+
+// ---------------- sidebar tabs: books / topics / stats ----------------
+let topicsState = null;
+let statsLoaded = false;
+
+function wireTabs() {
+  document.querySelectorAll(".tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b === btn));
+      const tab = btn.dataset.tab;
+      for (const p of document.querySelectorAll(".pane")) p.hidden = true;
+      const pane = document.getElementById(tab === "books" ? "books" : tab === "topics" ? "topicsPane" : "statsPane");
+      if (pane) pane.hidden = false;
+      if (tab === "topics") loadTopics();
+      if (tab === "stats") loadStats();
+    });
+  });
+}
+
+async function loadTopics() {
+  if (topicsState) return;
+  $("#topicsPane").innerHTML = '<div class="status">…تحميل الفهرس</div>';
+  const data = await fetchJson("data/topics");
+  const children = new Map();
+  const byId = new Map();
+  for (const n of data.nodes) { byId.set(n.i, n); if (!children.has(n.p)) children.set(n.p, []); children.get(n.p).push(n); }
+  for (const arr of children.values()) arr.sort((a, b) => a.i - b.i);
+  topicsState = { children, byId };
+  const roots = children.get(0) || children.get(null) || [];
+  const pane = $("#topicsPane");
+  pane.innerHTML = "";
+  for (const n of roots) pane.appendChild(topicNode(n, 1));
+}
+
+function topicNode(node, depth) {
+  const kids = topicsState.children.get(node.i) || [];
+  const row = document.createElement("div");
+  row.className = "tnode";
+  const btn = document.createElement("button");
+  btn.innerHTML = (kids.length ? '<span aria-hidden="true">▸ </span>' : '<span aria-hidden="true">· </span>') + esc(node.t || "");
+  row.appendChild(btn);
+  if (node.d) {
+    const jump = document.createElement("button");
+    jump.textContent = "↗";
+    jump.title = "افتح الموضع في القارئ";
+    jump.style.cssText = "float:inline-end;color:#7a2e1e;width:auto";
+    jump.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      const rec = await S().metaFor(node.d);
+      if (rec) openBook(rec.bid, rec.part, rec.pid);
+    });
+    btn.style.width = "calc(100% - 28px)";
+    row.appendChild(jump);
+  }
+  const wrap = document.createElement("div");
+  wrap.className = "kids";
+  row.appendChild(wrap);
+  let built = false;
+  btn.addEventListener("click", () => {
+    if (kids.length) {
+      if (!built) { for (const k of kids) wrap.appendChild(topicNode(k, depth + 1)); built = true; }
+      row.classList.toggle("open");
+      btn.querySelector("span").textContent = row.classList.contains("open") ? "▾ " : "▸ ";
+    } else if (node.d) {
+      btn.dispatchEvent(new MouseEvent("click"));
+      S().metaFor(node.d).then((rec) => rec && openBook(rec.bid, rec.part, rec.pid));
+    }
+  });
+  return row;
+}
+
+async function loadStats() {
+  if (statsLoaded) return;
+  const st = await fetchJson("data/stats");
+  const cards = [
+    ["الكتب", st.books], ["المؤلفون", st.authors], ["الأجزاء/الصفحات", st.pages],
+    ["الفقرات", st.paragraphs], ["موضوعات الفهرس", st.topics], ["الهوامش", st.margins],
+    ["الوسوم", st.tags], ["إحالات الفهرس", st.tagLinks], ["مواضع الاستشهاد", st.citationSpans],
+    ["انظر أيضا", st.seeAlso], ["صفحات المجلات", st.journalPages], ["تراجم", st.biographies],
+  ];
+  $("#statsPane").innerHTML = '<div class="statgrid">' + cards.map(([k, v]) =>
+    `<div class="statcard"><b>${Number(v).toLocaleString("ar-EG")}</b><span>${esc(k)}</span></div>`).join("") + "</div>";
+  statsLoaded = true;
+}

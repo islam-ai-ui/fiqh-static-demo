@@ -47,6 +47,19 @@
   .chips{display:flex;flex-wrap:wrap;gap:4px;margin:-2px 0 10px}
   .chip{font-size:11px;color:#5c2013;background:#efe4cd;border:1px solid #d9cbb2;padding:1px 7px;border-radius:2px}
   .chip.sa{background:transparent;color:#6f5f4a;border-style:dashed}
+  .tabs{display:flex;gap:4px;margin-bottom:8px;position:sticky;top:0;background:var(--paper2);padding:2px 0;z-index:2}
+  .tab{flex:1;font-family:inherit;font-size:12px;padding:5px 4px;border:1px solid var(--rule2);background:transparent;color:var(--muted);cursor:pointer}
+  .tab.active{background:var(--accent);color:#f7f1e4;border-color:var(--accent)}
+  .tnode{padding:4px 2px;border-top:1px solid var(--rule)}
+  .tnode>button{font-family:inherit;font-size:13px;color:var(--ink);background:transparent;border:0;cursor:pointer;text-align:start;width:100%;padding:2px}
+  .tnode>button:hover{color:var(--accent)}
+  .tnode .kids{margin-inline-start:12px;border-inline-start:1px dotted var(--rule2);padding-inline-start:6px;display:none}
+  .tnode.open>.kids{display:block}
+  .tnode .lv{color:var(--muted);font-size:10px;margin-inline-end:4px}
+  .statgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px}
+  .statcard{border-top:1px solid var(--rule2);padding:8px 2px}
+  .statcard b{display:block;color:var(--accent);font-size:20px}
+  .statcard span{color:var(--muted);font-size:11px}
 </style>
 </head>
 <body>
@@ -65,7 +78,16 @@
   </form>
 </header>
 <main>
-  <aside><h2>الكتب</h2><div id="books"></div></aside>
+  <aside>
+    <div class="tabs">
+      <button class="tab active" data-tab="books">الكتب</button>
+      <button class="tab" data-tab="topics">الفهرس</button>
+      <button class="tab" data-tab="stats">الإحصاءات</button>
+    </div>
+    <div id="books" class="pane"></div>
+    <div id="topicsPane" class="pane" hidden></div>
+    <div id="statsPane" class="pane" hidden></div>
+  </aside>
   <section id="reader"><div id="status">اختر كتابًا…</div></section>
 </main>
 <script src="search.js"></script>
